@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { 
   View, 
   Text, 
@@ -6,55 +6,42 @@ import {
   TouchableOpacity, 
   FlatList,
   SafeAreaView,
-  Alert
+  PanResponder
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { DatabaseManager } from '../database/database';
+import { useHomeViewModel } from '../viewmodels/useHomeViewModel'; // Importa a ViewModel
 
 export default function HomeScreen({ navigation }) {
-  const [gastos, setGastos] = useState([]);
-  const [saldoTotal, setSaldoTotal] = useState(0);
+  // MVVM: A tela (View) só pede os dados prontos para a ViewModel. Zero lógica matemática aqui!
+  const { gastos, saldoTotal, handleExcluir } = useHomeViewModel();
 
-  useFocusEffect(
-    useCallback(() => {
-      carregarDados();
-    }, [])
-  );
-
-  const carregarDados = async () => {
-    try {
-      const dados = await DatabaseManager.listarGastos();
-      setGastos(dados);
-      const total = dados.reduce((acumulador, item) => acumulador + item.valor, 0);
-      setSaldoTotal(total);
-    } catch (error) {
-      console.error("Erro ao carregar dados:", error);
-    }
-  };
-
-  // Funcionalidade Extra: Alerta de Confirmação e Exclusão
-  const handleExcluir = (id, descricao) => {
-    Alert.alert(
-      "Excluir Gasto",
-      `Tem certeza que deseja excluir o gasto "${descricao}"?`,
-      [
-        { text: "Cancelar", style: "cancel" },
-        { 
-          text: "Excluir", 
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await DatabaseManager.excluirGasto(id);
-              carregarDados(); // Recarrega a lista e o saldo após excluir
-            } catch (error) {
-              console.error("Erro ao excluir:", error);
-            }
-          } 
+  // LÓGICA DE GESTO (SWIPE)
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (evt, gestureState) => {
+        return Math.abs(gestureState.dx) > 20 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy);
+      },
+      onPanResponderRelease: (evt, gestureState) => {
+        // Arrastou o dedo para a ESQUERDA (dx negativo) -> Avança para STATS
+        if (gestureState.dx < -50) {
+          navigation.navigate('Stats');
         }
-      ]
-    );
-  };
+      },
+    })
+  ).current;
+
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity 
+          style={{ marginRight: 16 }}
+          onPress={() => navigation.navigate('Stats')}
+        >
+          <MaterialIcons name="bar-chart" size={28} color="#ffffff" />
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation]);
 
   const renderExpenseItem = ({ item }) => (
     <View style={styles.itemCard}>
@@ -87,7 +74,7 @@ export default function HomeScreen({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} {...panResponder.panHandlers}>
       <View style={styles.heroCard}>
         <View style={styles.heroHeader}>
           <MaterialIcons name="account-balance" size={16} color="#DDDD9D" />
@@ -160,8 +147,19 @@ const styles = StyleSheet.create({
   deleteButton: { padding: 4 },
   emptyText: { textAlign: 'center', marginTop: 40, color: '#5b403a', fontStyle: 'italic' },
   fab: {
-    position: 'absolute', bottom: 24, right: 16, width: 60, height: 60,
-    backgroundColor: '#C62B08', borderRadius: 30, justifyContent: 'center', alignItems: 'center',
-    shadowColor: '#04004C', shadowOffset: { width: 4, height: 4 }, shadowOpacity: 1, shadowRadius: 0, elevation: 6,
+    position: 'absolute', 
+    bottom: 24, // Subimos o botão para dar espaço ao rodapé!
+    right: 16, 
+    width: 60, 
+    height: 60,
+    backgroundColor: '#C62B08', 
+    borderRadius: 30, 
+    justifyContent: 'center', 
+    alignItems: 'center',
+    shadowColor: '#04004C', 
+    shadowOffset: { width: 4, height: 4 }, 
+    shadowOpacity: 1, 
+    shadowRadius: 0, 
+    elevation: 6,
   }
 });

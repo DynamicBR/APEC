@@ -20,7 +20,7 @@ export default function WelcomeScreen({ navigation }) {
           {/* O componente Image assumirá que você salvou a logo em assets/ */}
           {/* Ajuste o caminho do require conforme o nome do seu arquivo de imagem */}
           <Image 
-            source={require('../../assets/logo.png')} 
+            source={require('../../assets/logo-final.png')} 
             style={styles.logo}
             resizeMode="contain"
           />

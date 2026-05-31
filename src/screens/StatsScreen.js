@@ -1,67 +1,41 @@
-// src/screens/StatsScreen.js
-import React, { useState, useCallback } from 'react';
+import React, { useRef } from 'react';
 import { 
   View, 
   Text, 
   StyleSheet, 
   ScrollView, 
   SafeAreaView,
-  TouchableOpacity
+  TouchableOpacity,
+  PanResponder
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { DatabaseManager } from '../database/database';
+import { useStatsViewModel } from '../viewmodels/useStatsViewModel'; // Importa a ViewModel
 
-export default function StatsScreen() {
-  const [totalExpenses, setTotalExpenses] = useState(0);
-  const [categoriesData, setCategoriesData] = useState([]);
-  const [topExpenses, setTopExpenses] = useState([]);
-  const [activeTab, setActiveTab] = useState('Monthly'); // Controle visual das abas
+export default function StatsScreen({ navigation }) {
+  // MVVM: Toda a lógica de reduzir arrays e fazer cálculos foi delegada para o Hook!
+  const { activeTab, setActiveTab, totalExpenses, categoriesData, topExpenses } = useStatsViewModel();
 
-  useFocusEffect(
-    useCallback(() => {
-      carregarEstatisticas();
-    }, [])
-  );
-
-  const carregarEstatisticas = async () => {
-    try {
-      const dados = await DatabaseManager.listarGastos();
-      
-      // 1. Calcula o Total Absoluto
-      const total = dados.reduce((acc, curr) => acc + curr.valor, 0);
-      setTotalExpenses(total);
-
-      // 2. Agrupa os gastos por Categoria (Para as barras de progresso)
-      const categoriasMap = {};
-      dados.forEach(gasto => {
-        if (categoriasMap[gasto.categoria]) {
-          categoriasMap[gasto.categoria] += gasto.valor;
-        } else {
-          categoriasMap[gasto.categoria] = gasto.valor;
+  // LÓGICA DE GESTO (SWIPE)
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (evt, gestureState) => {
+        return Math.abs(gestureState.dx) > 20 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy);
+      },
+      onPanResponderRelease: (evt, gestureState) => {
+        // Arrastou o dedo para a ESQUERDA (dx negativo) -> Avança para SETTINGS
+        if (gestureState.dx < -50) {
+          navigation.navigate('Settings');
+        } 
+        // Arrastou o dedo para a DIREITA (dx positivo) -> Volta para HOME
+        else if (gestureState.dx > 50) {
+          navigation.navigate('Home');
         }
-      });
-
-      // Transforma o objeto em um Array, calcula a porcentagem e ordena do maior pro menor
-      const categoriasArray = Object.keys(categoriasMap).map(key => {
-        const valorCategoria = categoriasMap[key];
-        const porcentagem = total > 0 ? (valorCategoria / total) * 100 : 0;
-        return { nome: key, total: valorCategoria, porcentagem };
-      }).sort((a, b) => b.total - a.total); // Ordenação da lista (Mais uma funcionalidade extra cumprida!)
-      
-      setCategoriesData(categoriasArray);
-
-      // 3. Filtra os Maiores Gastos (Top 3)
-      const top3 = [...dados].sort((a, b) => b.valor - a.valor).slice(0, 3);
-      setTopExpenses(top3);
-
-    } catch (error) {
-      console.error("Erro ao carregar estatísticas:", error);
-    }
-  };
+      },
+    })
+  ).current;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} {...panResponder.panHandlers}>
       {/* ScrollView: Funcionalidade Extra Exigida! */}
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         

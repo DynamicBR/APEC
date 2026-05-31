@@ -1,12 +1,13 @@
 // src/navigation/routes.js
 import React from 'react';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 
 // Importação das telas
 import WelcomeScreen from '../screens/WelcomeScreen';
 import HomeScreen from '../screens/HomeScreen';
 import AddExpenseScreen from '../screens/AddExpenseScreen';
 import StatsScreen from '../screens/StatsScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 
 const Stack = createStackNavigator();
 
@@ -23,6 +24,11 @@ export default function Routes() {
           fontWeight: 'bold',
           letterSpacing: 1,
         },
+        
+        // 2. ADICIONAR ESTAS TRÊS LINHAS PARA A ANIMAÇÃO FUNCIONAR:
+        gestureEnabled: true,
+        gestureDirection: 'horizontal',
+        cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS, // Efeito de deslize oficial!
       }}
     >
       <Stack.Screen 
@@ -44,6 +50,11 @@ export default function Routes() {
         name="Stats" 
         component={StatsScreen} 
         options={{ title: 'ESTATÍSTICAS' }} 
+      />
+      <Stack.Screen 
+        name="Settings" 
+        component={SettingsScreen} 
+        options={{ title: 'CONFIGURAÇÕES' }} 
       />
     </Stack.Navigator>
   );

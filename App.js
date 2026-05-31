@@ -1,20 +1,31 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+// App.js
+import 'react-native-gesture-handler';
+import React, { useEffect } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import Routes from './src/navigation/routes';
+import { DatabaseManager } from './src/database/database';
+import { StatusBar } from 'react-native';
 
 export default function App() {
+  
+  useEffect(() => {
+    // Inicializa a base de dados SQLite ao abrir a aplicação
+    const setupDatabase = async () => {
+      try {
+        await DatabaseManager.initDB();
+        console.log('Base de dados inicializada com sucesso!');
+      } catch (error) {
+        console.error('Erro ao inicializar a base de dados:', error);
+      }
+    };
+
+    setupDatabase();
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer>
+      <StatusBar barStyle="light-content" backgroundColor="#04004C" />
+      <Routes />
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

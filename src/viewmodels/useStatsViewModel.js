@@ -17,7 +17,7 @@ export function useStatsViewModel() {
   // Recalcula tudo automaticamente APENAS se os gastos ou a aba ativa mudarem
   const stats = useMemo(() => {
     // 1. Aplica a Estratégia atual (com a correção da chave do objeto)
-    const gastosFiltrados = FiltroTempoStrategy[activeTab];
+    const gastosFiltrados = FiltroTempoStrategy[activeTab](gastos || []);
 
     const total = gastosFiltrados.reduce((acc, curr) => acc + curr.valor, 0);
     

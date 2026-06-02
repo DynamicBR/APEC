@@ -15,6 +15,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker'; // Importação do Calendário
 import { GastosContext } from '../contexts/GastosContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Categorias sugeridas pela regra do projeto
 const CATEGORIAS_OPCOES = [
@@ -38,6 +39,8 @@ export default function AddExpenseScreen({ navigation }) {
   const [data, setData] = useState(new Date()); 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+
+  const insets = useSafeAreaInsets();
 
   const [focusedField, setFocusedField] = useState(null);
 
@@ -92,7 +95,7 @@ export default function AddExpenseScreen({ navigation }) {
       style={styles.container} 
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <ScrollView contentContainerStyle={[styles.scrollContainer, { paddingBottom: Math.max(16, insets.bottom + 16) }]}>
         <View style={styles.formCard}>
           
           {/* Campo: Descrição */}

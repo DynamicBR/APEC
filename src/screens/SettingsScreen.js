@@ -86,6 +86,22 @@ export default function SettingsScreen({ navigation }) {
           <Text style={styles.headerTitle}>Configurações de Renda</Text>
         </View>
 
+        <Text style={styles.label}>QUANTAS VEZES RECEBE NO MÊS?</Text>
+        <View style={styles.optionsRow}>
+          <TouchableOpacity 
+            style={[styles.optionButton, frequencia === 1 && styles.optionActive]}
+            onPress={() => handleFrequenciaChange(1)}
+          >
+            <Text style={[styles.optionText, frequencia === 1 && styles.optionTextActive]}>1 Vez</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.optionButton, frequencia === 2 && styles.optionActive]}
+            onPress={() => handleFrequenciaChange(2)}
+          >
+            <Text style={[styles.optionText, frequencia === 2 && styles.optionTextActive]}>2 Vezes</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.card}>
           <Text style={styles.label}>QUAL A SUA RENDA MENSAL? (R$)</Text>
           <View style={styles.inputWrapper}>
@@ -97,22 +113,6 @@ export default function SettingsScreen({ navigation }) {
               value={salario}
               onChangeText={setSalario}
             />
-          </View>
-
-          <Text style={styles.label}>QUANTAS VEZES RECEBE NO MÊS?</Text>
-          <View style={styles.optionsRow}>
-            <TouchableOpacity 
-              style={[styles.optionButton, frequencia === 1 && styles.optionActive]}
-              onPress={() => handleFrequenciaChange(1)}
-            >
-              <Text style={[styles.optionText, frequencia === 1 && styles.optionTextActive]}>1 Vez</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.optionButton, frequencia === 2 && styles.optionActive]}
-              onPress={() => handleFrequenciaChange(2)}
-            >
-              <Text style={[styles.optionText, frequencia === 2 && styles.optionTextActive]}>2 Vezes</Text>
-            </TouchableOpacity>
           </View>
 
           <Text style={styles.label}>QUAL O PERÍODO DE RECEBIMENTO?</Text>
@@ -147,8 +147,8 @@ export default function SettingsScreen({ navigation }) {
           <TouchableOpacity style={styles.saveButton} onPress={handleSalvar}>
             <Text style={styles.saveButtonText}>SALVAR CONFIGURAÇÃO</Text>
           </TouchableOpacity>
-
         </View>
+
       </ScrollView>
     </SafeAreaView>
   );

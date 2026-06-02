@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { 
   View, 
   Text, 
@@ -29,19 +29,6 @@ export default function HomeScreen({ navigation }) {
       },
     })
   ).current;
-
-  useEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <TouchableOpacity 
-          style={{ marginRight: 16 }}
-          onPress={() => navigation.navigate('Stats')}
-        >
-          <MaterialIcons name="bar-chart" size={28} color="#ffffff" />
-        </TouchableOpacity>
-      ),
-    });
-  }, [navigation]);
 
   const renderExpenseItem = ({ item }) => (
     <View style={styles.itemCard}>
@@ -99,6 +86,9 @@ export default function HomeScreen({ navigation }) {
         keyExtractor={(item) => item.id.toString()}
         renderItem={renderExpenseItem}
         contentContainerStyle={styles.listContainer}
+        initialNumToRender={10}
+        maxToRenderPerBatch={5}
+        windowSize={5}
         ListEmptyComponent={
           <Text style={styles.emptyText}>Nenhum gasto registrado ainda.</Text>
         }
@@ -111,7 +101,7 @@ export default function HomeScreen({ navigation }) {
       >
         <MaterialIcons name="add" size={28} color="#ffffff" />
       </TouchableOpacity>
-    </SafeAreaView>
+      </SafeAreaView>
   );
 }
 

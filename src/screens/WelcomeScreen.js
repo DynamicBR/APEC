@@ -9,8 +9,10 @@ import {
   SafeAreaView 
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function WelcomeScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
@@ -62,7 +64,7 @@ export default function WelcomeScreen({ navigation }) {
         </View>
 
         {/* Rodapé / Meta Técnica (Estilo Industrial) */}
-        <View style={styles.footer}>
+        <View style={[styles.footer, { bottom: Math.max(24, insets.bottom + 10) }]}>
           <Text style={styles.footerText}>SYS_VER_1.0.4 // LOCAL_DB_ACTIVE</Text>
         </View>
 
